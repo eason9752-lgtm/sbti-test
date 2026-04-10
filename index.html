@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SBTI 人格测试 - 你是谁？</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0a0f;
+            --bg-card: #151520;
+            --text-primary: #ffffff;
+            --text-secondary: #888899;
+            --accent-pink: #ff2d6a;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #06b6d4;
+            --accent-yellow: #fbbf24;
+            --accent-green: #10b981;
+            --accent-orange: #f97316;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* 背景效果 */
+        .bg-effects {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.3;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        .bg-orb:nth-child(1) {
+            width: 400px;
+            height: 400px;
+            background: var(--accent-pink);
+            top: -100px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-orb:nth-child(2) {
+            width: 300px;
+            height: 300px;
+            background: var(--accent-purple);
+            top: 50%;
+            right: -100px;
+            animation-delay: -5s;
+        }
+
+        .bg-orb:nth-child(3) {
+            width: 350px;
+            height: 350px;
+            background: var(--accent-cyan);
+            bottom: -100px;
+            left: 30%;
+            animation-delay: -10s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, 50px) scale(1.1); }
+            50% { transform: translate(0, 100px) scale(0.9); }
+            75% { transform: translate(-50px, 50px) scale(1.05); }
+        }
+
+        /* 网格背景 */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 开场页面 */
+        .start-screen {
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 80px;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            text-shadow: 0 0 60px rgba(255, 45, 106, 0.5);
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: 900;
+            margin-bottom: 10px;
+            letter-spacing: 8px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+        }
+
+        .tags-preview {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 50px;
+        }
+
+        .tag-preview {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+            background: var(--bg-card);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .tag-preview:hover {
+            transform: scale(1.1);
+            border-color: var(--accent-pink);
+        }
+
+        .start-btn {
+            padding: 18px 60px;
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(255, 45, 106, 0.4);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 50px rgba(255, 45, 106, 0.6);
+        }
+
+        /* 测试页面 */
+        .test-screen {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-card);
+            border-radius: 3px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple));
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .question-num {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .question {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 40px;
+            line-height: 1.4;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .option {
+            padding: 20px 25px;
+            background: var(--bg-card);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .option:hover {
+            border-color: var(--accent-pink);
+            transform: translateX(10px);
+            background: rgba(255, 45, 106, 0.1);
+        }
+
+        .option.selected {
+            border-color: var(--accent-pink);
+            background: rgba(255, 45, 106, 0.2);
+        }
+
+        /* 结果页面 */
+        .result-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 1s ease;
+        }
+
+        .result-label {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            letter-spacing: 4px;
+        }
+
+        .result-type {
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: resultPop 0.8s ease;
+        }
+
+        @keyframes resultPop {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .result-type.死者 { color: var(--accent-pink); text-shadow: 0 0 60px rgba(255, 45, 106, 0.8); }
+        .result-type.草者 { color: var(--accent-green); text-shadow: 0 0 60px rgba(16, 185, 129, 0.8); }
+        .result-type.吗喽 { color: var(--accent-orange); text-shadow: 0 0 60px rgba(249, 115, 22, 0.8); }
+        .result-type.忍者 { color: var(--accent-purple); text-shadow: 0 0 60px rgba(139, 92, 246, 0.8); }
+        .result-type.饿者 { color: var(--accent-yellow); text-shadow: 0 0 60px rgba(251, 191, 36, 0.8); }
+        .result-type.傲者 { color: #ec4899; text-shadow: 0 0 60px rgba(236, 72, 153, 0.8); }
+        .result-type.歌者 { color: var(--accent-cyan); text-shadow: 0 0 60px rgba(6, 182, 212, 0.8); }
+        .result-type.卵者 { color: #a78bfa; text-shadow: 0 0 60px rgba(167, 139, 250, 0.8); }
+
+        .result-desc {
+            font-size: 18px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            max-width: 500px;
+            margin: 0 auto 40px;
+        }
+
+        .result-traits {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 40px;
+        }
+
+        .trait {
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border-radius: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .share-btn {
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            color: white;
+            background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .share-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .retry-btn {
+            padding: 15px 40px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            background: transparent;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .retry-btn:hover {
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+        }
+
+        /* 响应式 */
+        @media (max-width: 600px) {
+            .logo { font-size: 50px; }
+            .title { font-size: 32px; letter-spacing: 4px; }
+            .question { font-size: 22px; }
+            .result-type { font-size: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-effects">
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+    </div>
+    <div class="grid-bg"></div>
+
+    <div class="container">
+        <!-- 开场页面 -->
+        <div class="start-screen" id="startScreen">
+            <div class="logo">SBTI</div>
+            <h1 class="title">人格测试</h1>
+            <p class="subtitle\">14道题，测出你的真实人格</p>
+            <div class="tags-preview">
+                <span class="tag-preview">💀 死者</span>
+                <span class="tag-preview">🌿 草者</span>
+                <span class="tag-preview">🐒 吗喽</span>
+                <span class="tag-preview">🥷 忍者</span>
+                <span class="tag-preview">🍖 饿者</span>
+                <span class="tag-preview">😤 傲者</span>
+                <span class="tag-preview">🎵 歌者</span>
+                <span class="tag-preview">🥚 卵者</span>
+            </div>
+            <button class="start-btn" onclick="startTest()">开始测试 →</button>
+        </div>
+
+        <!-- 测试页面 -->
+        <div class="test-screen" id="testScreen">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-num" id="questionNum">第 1 / 14 题</div>
+            <div class="question" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+
+        <!-- 结果页面 -->
+        <div class="result-screen" id="resultScreen">
+            <div class="result-label">你的 SBTI 人格是</div>
+            <div class="result-type" id="resultType"></div>
+            <div class="result-desc" id="resultDesc"></div>
+            <div class="result-traits" id="resultTraits"></div>
+            <button class="share-btn" onclick="shareResult()">📤 分享结果</button>
+            <button class="retry-btn" onclick="retryTest()">🔄 重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "周一早上七点，你的状态是？",
+                options: [
+                    { text: "已经到公司了，早起的鸟儿有虫吃", score: {忍者: 2, 傲者: 1} },
+                    { text: "闹钟响了，但床封印了我", score: {死者: 2, 草者: 1} },
+                    { text: "正在挤地铁，人麻了", score: {吗喽: 2, 饿者: 1} },
+                    { text: "迟到了无所谓，反正也没人管我", score: {卵者: 2, 死者: 1} }
+                ]
+            },
+            {
+                question: "同事找你帮忙，但你的工作还没做完，你会？",
+                options: [
+                    { text: "笑着答应，然后默默加班到深夜", score: {忍者: 3, 草者: 1} },
+                    { text: "直接说不行，我自己的活都干不完", score: {傲者: 2, 吗喽: 1} },
+                    { text: "假装没看见，等他找别人", score: {死者: 2, 卵者: 1} },
+                    { text: "帮完忙，顺势让他请你喝奶茶", score: {歌者: 2, 饿者: 2} }
+                ]
+            },
+            {
+                question: "发工资那天，你的第一反应是？",
+                options: [
+                    { text: "还完花呗/信用卡，剩多少？", score: {饿者: 3, 草者: 1} },
+                    { text: "正常，花钱的时候才知道有钱", score: {傲者: 2, 歌者: 1} },
+                    { text: "啥？还有工资这东西？", score: {死者: 3, 吗喽: 1} },
+                    { text: "存起来，看着数字增加很爽", score: {忍者: 2, 卵者: 1} }
+                ]
+            },
+            {
+                question: "朋友约你周末出去玩，你的回复是？",
+                options: [
+                    { text: "好啊！去哪儿？吃什么？", score: {歌者: 2, 饿者: 2} },
+                    { text: "可以，但我要早点回来", score: {忍者: 2, 草者: 1} },
+                    { text: "算了，不想动，下次吧", score: {死者: 3, 卵者: 1} },
+                    { text: "去！必须去！给我定位！", score: {傲者: 2, 吗喽: 1} }
+                ]
+            },
+            {
+                question: "看到别人在朋友圈晒旅游照片，你在想？",
+                options: [
+                    { text: "真好，我也想去，攒钱中", score: {饿者: 2, 忍者: 1} },
+                    { text: "又是照骗，去了肯定后悔", score: {傲者: 2, 死者: 1} },
+                    { text: "与我无关，我只想躺着", score: {草者: 3, 死者: 1} },
+                    { text: "好美！开始做攻略！", score: {歌者: 2, 吗喽: 1} }
+                ]
+            },
+            {
+                question: "你对自己的评价是？",
+                options: [
+                    { text: "普通人一个，没什么特别的", score: {草者: 2, 忍者: 1} },
+                    { text: "低调低调，其实我很厉害", score: {傲者: 3, 歌者: 1} },
+                    { text: "活着就很不错了", score: {死者: 3, 卵者: 1} },
+                    { text: "宇宙无敌超级帅/美", score: {傲者: 2, 吗喽: 2} }
+                ]
+            },
+            {
+                question: "深夜失眠，你在思考什么？",
+                options: [
+                    { text: "人生的意义到底是什么", score: {歌者: 3, 死者: 1} },
+                    { text: "明天吃什么，周末吃什么", score: {饿者: 3, 吗喽: 1} },
+                    { text: "为什么别人那么成功，我这么菜", score: {草者: 2, 死者: 2} },
+                    { text: "想这些干嘛，睡觉睡觉", score: {卵者: 2, 忍者: 2} }
+                ]
+            },
+            {
+                question: "遇到杠精在评论区抬杠，你会？",
+                options: [
+                    { text: "跟他对骂到天亮", score: {傲者: 2, 歌者: 1} },
+                    { text: "算了，跟傻子计较什么", score: {忍者: 3, 草者: 1} },
+                    { text: "默默点举报", score: {吗喽: 2, 卵者: 1} },
+                    { text: "拉黑，眼不见为净", score: {死者: 2, 忍者: 1} }
+                ]
+            },
+            {
+                question: "你的外卖通常几点吃？",
+                options: [
+                    { text: "准时准点，生活规律", score: {忍者: 2, 傲者: 1} },
+                    { text: "饿了就吃，不饿就不吃", score: {歌者: 2, 死者: 1} },
+                    { text: "一天一顿，省钱", score: {饿者: 3, 草者: 1} },
+                    { text: "根本不想吃，但还是在吃", score: {吗喽: 2, 卵者: 1} }
+                ]
+            },
+            {
+                question: "看到\"躺平\"这个词，你的感受是？",
+                options: [
+                    { text: "说的就是我", score: {死者: 3, 草者: 2} },
+                    { text: "我才不要躺平，我要奋斗！", score: {傲者: 2, 吗喽: 1} },
+                    { text: "躺平需要资本，你有吗？", score: {忍者: 2, 饿者: 1} },
+                    { text: "躺平挺好的，但钱包不允许", score: {卵者: 2, 歌者: 1} }
+                ]
+            },
+            {
+                question: "你的微信步数通常是多少？",
+                options: [
+                    { text: "10000+ ，健身达人", score: {傲者: 2, 忍者: 1} },
+                    { text: "3000-5000，正常水平", score: {歌者: 2, 吗喽: 1} },
+                    { text: "1000以下，能躺着绝不站着", score: {死者: 3, 草者: 2} },
+                    { text: "0，我不是躺，我是不想动", score: {卵者: 3, 饿者: 1} }
+                ]
+            },
+            {
+                question: "老板说\"年轻人要多加班学习\"，你的内心OS是？",
+                options: [
+                    { text: "学什么学，工资又不涨", score: {死者: 2, 饿者: 2} },
+                    { text: "好的老板，我这就卷", score: {吗喽: 3, 忍者: 1} },
+                    { text: "又来画饼，耳朵都起茧了", score: {傲者: 2, 草者: 1} },
+                    { text: "表面点头，内心已经在骂", score: {卵者: 2, 歌者: 1} }
+                ]
+            },
+            {
+                question: "你最喜欢的一句话是？",
+                options: [
+                    { text: "明天会更好的", score: {歌者: 2, 傲者: 1} },
+                    { text: "差不多得了", score: {草者: 2, 忍者: 1} },
+                    { text: "人间不值得", score: {死者: 3, 卵者: 1} },
+                    { text: "关我屁事", score: {傲者: 2, 吗喽: 1} }
+                ]
+            },
+            {
+                question: "如果用一个词形容你的生活，你会选择？",
+                options: [
+                    { text: "精彩纷呈", score: {歌者: 2, 傲者: 1} },
+                    { text: "得过且过", score: {草者: 3, 死者: 1} },
+                    { text: "水深火热", score: {吗喽: 2, 饿者: 2} },
+                    { text: "等待时机", score: {卵者: 3, 忍者: 1} }
+                ]
+            }
+        ];
+
+        const results = {
+            死者: {
+                desc: "你已经不是第一次想死了，但每次都没死成。生活的重锤把你锤得服服帖帖，但你依然倔强地活着。躺平是你的人生哲学，摆烂是你的日常操作。不过别担心，死者虽死犹荣，毕竟你还活着。",
+                traits: ["深夜emo", "间歇性踌躇满志", "持续性混吃等死", "已读不回", "不想上班"]
+            },
+            草者: {
+                desc: "你就是那棵默默被踩的小草，任凭风吹雨打，依然顽强地活着。韭菜の觉醒让你认清了现实，但你选择继续生长。毕竟野火烧不尽，春风吹又生。加油，草者！",
+                traits: ["容易被割", "逆来顺受", "忍辱偷生", "任劳任怨", "自我安慰达人"]
+            },
+            "吗喽": {
+                desc: "你就是那只被生活薅秃的猴子，每天忙忙碌碌却不知道在忙什么。工具人属性已经刻进DNA，但别忘了，吗喽也有躺平的那一天。记住，你不是一个人。",
+                traits: ["工具人", "被卷", "忙到飞起", "效率王者", "头发日渐稀疏"]
+            },
+            "忍者": {
+                desc: "你的忍术已经修炼到满级，能忍常人所不能忍。老板骂你，你忍；甲方改稿，你忍；工资拖欠，你忍。忍者无敌，但小心别把自己憋出内伤。偶尔也释放一下封印吧。",
+                traits: ["超级能忍", "情绪稳定", "背锅侠", "职场老油条", "忍者神龟本龟"]
+            },
+            "饿者": {
+                desc: "你永远处于饥饿状态，不只是肚子饿，是什么都饿。想暴富、想旅游、想恋爱、想吃宵夜……饿者的人生就是一场永远填不满的胃。但别忘了，有些饿是心理上的。",
+                traits: ["永远在减肥", "深夜食堂常客", "对美食没有抵抗力", "物欲横流", "钱包空虚"]
+            },
+            "傲者": {
+                desc: "你的傲气已经溢出屏幕，但别人看不到。表面云淡风轻，内心宇宙第一。你不是高冷，你只是觉得自己太优秀懒得展示。傲者的孤独，普通人不懂。",
+                traits: ["表面低调", "内心骄傲", "嘴硬心软", "我不是针对谁", "在座的各位都是…"]
+            },
+            "歌者": {
+                desc: "你活在自己的浪漫宇宙里，文艺青年非你莫属。你相信诗和远方，你相信爱情，你相信明天会更好。现实可能会打败你，但你永远能在心里唱歌。",
+                traits: ["浪漫至死", "深夜诗人", "相信爱情", "喜欢发呆", "活在梦里"]
+            },
+            "卵者": {
+                desc: "你就像一颗还没孵化的蛋，静静等待着破壳的那一天。你还没准备好进入大人的世界，但时间不会等你。加油啊小蛋，未来是你们的！",
+                traits: ["还没准备好", "巨婴属性", "迷茫ing", "成长中", "待孵化状态"]
+            }
+        };
+
+        let currentQuestion = 0;
+        let scores = {
+            "死者": 0, "草者": 0, "吗喽": 0, "忍者": 0,
+            "饿者": 0, "傲者": 0, "歌者": 0, "卵者": 0
+        };
+
+        function startTest() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('testScreen').style.display = 'block';
+            currentQuestion = 0;
+            scores = {
+                "死者": 0, "草者": 0, "吗喽": 0, "忍者": 0,
+                "饿者": 0, "傲者": 0, "歌者": 0, "卵者": 0
+            };
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNum').textContent = `第 ${currentQuestion + 1} / ${questions.length} 题`;
+            document.getElementById('questionText').textContent = q.question;
+            document.getElementById('progressFill').style.width = `${((currentQuestion) / questions.length) * 100}%`;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                btn.textContent = option.text;
+                btn.onclick = () => selectOption(option.score, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(score, btn) {
+            // 添加选中效果
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            btn.classList.add('selected');
+
+            // 更新分数
+            for (let type in score) {
+                scores[type] += score[type];
+            }
+
+            // 下一题
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 300);
+        }
+
+        function showResult() {
+            document.getElementById('testScreen').style.display = 'none';
+            document.getElementById('resultScreen').style.display = 'block';
+            document.getElementById('progressFill').style.width = '100%';
+
+            // 找出最高分
+            let maxScore = 0;
+            let resultType = '死者';
+            for (let type in scores) {
+                if (scores[type] > maxScore) {
+                    maxScore = scores[type];
+                    resultType = type;
+                }
+            }
+
+            const result = results[resultType];
+            document.getElementById('resultType').textContent = resultType;
+            document.getElementById('resultType').className = `result-type ${resultType}`;
+            document.getElementById('resultDesc').textContent = result.desc;
+
+            const traitsContainer = document.getElementById('resultTraits');
+            traitsContainer.innerHTML = '';
+            result.traits.forEach(trait => {
+                const span = document.createElement('span');
+                span.className = 'trait';
+                span.textContent = trait;
+                traitsContainer.appendChild(span);
+            });
+        }
+
+        function shareResult() {
+            const resultType = document.getElementById('resultType').textContent;
+            const text = `我的 SBTI 人格是"${resultType}"！你也来测测？`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'SBTI 人格测试',
+                    text: text,
+                    url: window.location.href
+                });
+            } else {
+                // 复制到剪贴板
+                navigator.clipboard.writeText(text + ' ' + window.location.href);
+                alert('链接已复制，快去分享吧！');
+            }
+        }
+
+        function retryTest() {
+            document.getElementById('resultScreen').style.display = 'none';
+            document.getElementById('startScreen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
